@@ -1,0 +1,36 @@
+#pragma once
+
+#include <cstddef>
+#include <string>
+
+#include "arch.hpp"
+
+using u8  = unsigned char;
+using u16 = unsigned short;
+using u32 = unsigned int;
+using u64 = unsigned long long;
+using i8  = signed char;
+using i16 = signed short;
+using i32 = signed int;
+using i64 = signed long long;
+using f32 = float;
+using f64 = double;
+
+using usize = std::size_t;
+using pdiff = std::ptrdiff_t;
+using str = std::string;
+
+#if ARCH_X64
+using uptr = u64;
+#else
+using uptr = u32;
+#endif
+
+static_assert( sizeof( u8 ) == 1 );
+static_assert( sizeof( u16 ) == 2 );
+static_assert( sizeof( u32 ) == 4 );
+static_assert( sizeof( u64 ) == 8 );
+static_assert( sizeof( i8 ) == 1 );
+static_assert( sizeof( i16 ) == 2 );
+static_assert( sizeof( i32 ) == 4 );
+static_assert( sizeof( i64 ) == 8 );
