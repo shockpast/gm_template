@@ -12,7 +12,7 @@ namespace detail {
         const char* path;
     };
 
-    inline int find_module( dl_phdr_info* info, size_t, void* data )
+    inline i32 find_module( dl_phdr_info* info, usize, void* data )
     {
         auto* query = static_cast< module_info_t* >( data );
 
@@ -65,10 +65,10 @@ namespace detail {
         return GetModuleHandleA( name );
     }
 
-    inline void* get_symbol( HMODULE module, const char* name )
+    inline c_address get_symbol( HMODULE module, const char* name )
     {
         return module && name
-            ? reinterpret_cast<void*>( GetProcAddress( module, name ) )
+            ? reinterpret_cast< void* >( GetProcAddress( module, name ) )
             : nullptr;
     }
 
@@ -176,11 +176,6 @@ public:
     {
         const auto addr = m_addr;
         m_addr = *reinterpret_cast< i32 * >( addr + disp ) + addr + ip;
-    }
-
-    static c_address make_nullptr()
-    {
-        return c_address( 0u );
     }
 
 private:

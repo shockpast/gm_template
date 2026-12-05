@@ -18,7 +18,7 @@ using f64 = double;
 
 using usize = std::size_t;
 using pdiff = std::ptrdiff_t;
-using str = std::string;
+using str   = std::string;
 
 #if ARCH_X64
 using uptr = u64;
@@ -26,11 +26,11 @@ using uptr = u64;
 using uptr = u32;
 #endif
 
-static_assert( sizeof( u8 ) == 1 );
+static_assert( sizeof( u8 )  == 1 );
 static_assert( sizeof( u16 ) == 2 );
 static_assert( sizeof( u32 ) == 4 );
 static_assert( sizeof( u64 ) == 8 );
-static_assert( sizeof( i8 ) == 1 );
+static_assert( sizeof( i8 )  == 1 );
 static_assert( sizeof( i16 ) == 2 );
 static_assert( sizeof( i32 ) == 4 );
 static_assert( sizeof( i64 ) == 8 );

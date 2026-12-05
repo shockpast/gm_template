@@ -126,12 +126,12 @@ namespace resolver {
     c_address resolve_signature( const char* module, const char* signature )
     {
         if ( !module || !signature )
-            return c_address::make_nullptr();
+            return c_address { nullptr };
 
         auto pattern = detail::parse_signature( signature );
 
         if ( pattern.empty() )
-            return c_address::make_nullptr();
+            return c_address { nullptr };
 
         detail::scan_context_t context { module, &pattern, nullptr };
         dl_iterate_phdr( detail::scan_module, &context );
@@ -144,27 +144,27 @@ namespace resolver {
     address resolve_signature( const char* module, const char* signature )
     {
         if ( !module || !signature )
-            return address::make_nullptr();
+            return c_address { nullptr };
 
         auto pattern = detail::parse_signature( signature );
 
         if ( pattern.empty() )
-            return address::make_nullptr();
+            return c_address { nullptr };
 
         HMODULE handle = GetModuleHandleA( module );
 
         if ( !handle )
-            return address::make_nullptr();
+            return c_address { nullptr };
 
         auto* dos = reinterpret_cast< PIMAGE_DOS_HEADER >( handle );
 
         if ( dos->e_magic != IMAGE_DOS_SIGNATURE )
-            return address::make_nullptr();
+            return c_address { nullptr };
 
         auto* nt = reinterpret_cast< PIMAGE_NT_HEADERS >( reinterpret_cast< u8* >( handle ) + dos->e_lfanew );
 
         if ( nt->Signature != IMAGE_NT_SIGNATURE )
-            return address::make_nullptr();
+            return c_address { nullptr };
 
         auto* section = IMAGE_FIRST_SECTION( nt );
 
@@ -180,7 +180,7 @@ namespace resolver {
                 return address( result );
         }
 
-        return address::make_nullptr();
+        return c_address { nullptr };
     }
 
 #endif
