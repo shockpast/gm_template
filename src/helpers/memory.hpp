@@ -78,12 +78,12 @@ namespace detail {
 #endif
 } // namespace detail
 
-class module {
+class c_module {
 public:
-    module()  = default;
-    ~module() = default;
+    c_module()  = default;
+    ~c_module() = default;
 
-    explicit module( str name ) : m_name( name )
+    explicit c_module( str name ) : m_name( name )
     {
 #if ARCH_LINUX
         m_handle = reinterpret_cast< uptr >( detail::get_module( ( name + "_srv.so" ).c_str() ) );
@@ -112,17 +112,17 @@ private:
     uptr m_handle;
 };
 
-class address {
+class c_address {
 public:
-    address()  = default;
-    ~address() = default;
+    c_address()  = default;
+    ~c_address() = default;
 
-    explicit address( void* addr )
+    explicit c_address( void* addr )
     {
         m_addr = reinterpret_cast< uptr >( addr );
     }
 
-    explicit address( const uptr addr ) : m_addr( addr )
+    explicit c_address( const uptr addr ) : m_addr( addr )
     {
     }
 
@@ -146,7 +146,7 @@ public:
         return m_addr;
     }
 
-    address deref()
+    c_address deref()
     {
         m_addr = reinterpret_cast< uptr >( *reinterpret_cast< void** >( m_addr ) );
         return *this;
@@ -176,6 +176,11 @@ public:
     {
         const auto addr = m_addr;
         m_addr = *reinterpret_cast< i32 * >( addr + disp ) + addr + ip;
+    }
+
+    static c_address make_nullptr()
+    {
+        return c_address( 0u );
     }
 
 private:

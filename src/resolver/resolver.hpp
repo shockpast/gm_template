@@ -1,6 +1,8 @@
 #pragma once
 
+class c_address;
+
 namespace resolver {
-    void* resolve_symbol( const char* lib, const char* symbol );
-    void* resolve_signature( const char* lib, const char* signature );
+    c_address resolve_symbol( const char* lib, const char* symbol );
+    c_address resolve_signature( const char* lib, const char* signature );
 } // namespace resolver

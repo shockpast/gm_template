@@ -7,7 +7,7 @@
 #include "typedefs.hpp"
 #include "helpers/memory.hpp"
 
-static module lua_shared( "lua_shared" );
+static c_module lua_shared( "lua_shared" );
 
 #define VFUNC( ret, name, symbol, params, args )                                    \
     static ret name params {                                                        \

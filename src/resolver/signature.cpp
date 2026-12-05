@@ -3,8 +3,9 @@
 #include <cstring>
 #include <vector>
 
+#include "memory.hpp"
 #include "resolver.hpp"
-#include "../typedefs.hpp"
+#include "typedefs.hpp"
 
 namespace resolver {
     namespace detail {
@@ -51,18 +52,18 @@ namespace resolver {
             return result;
         }
 
-        void* scan( const u8* memory, std::size_t size, const pattern_t& pattern )
+        void* scan( const u8* memory, usize size, const pattern_t& pattern )
         {
             if ( !memory || pattern.empty() || size < pattern.size() )
                 return nullptr;
 
-            const std::size_t last = size - pattern.size();
+            const usize last = size - pattern.size();
 
-            for ( std::size_t i = 0; i <= last; ++i )
+            for ( usize i = 0; i <= last; ++i )
             {
                 bool matched = true;
 
-                for ( std::size_t j = 0; j < pattern.size(); ++j )
+                for ( usize j = 0; j < pattern.size(); ++j )
                 {
                     if ( pattern[j] != -1 && memory[i + j] != pattern[j] )
                     {
@@ -87,7 +88,7 @@ namespace resolver {
             void* result;
         };
 
-        static int scan_module( dl_phdr_info* info, std::size_t, void* userdata )
+        static i32 scan_module( dl_phdr_info* info, usize, void* userdata )
         {
             auto* context = static_cast< scan_context_t* >( userdata );
 
@@ -122,48 +123,48 @@ namespace resolver {
         }
     }
 
-    void* resolve_signature( const char* module, const char* signature )
+    c_address resolve_signature( const char* module, const char* signature )
     {
         if ( !module || !signature )
-            return nullptr;
+            return c_address::make_nullptr();
 
         auto pattern = detail::parse_signature( signature );
 
         if ( pattern.empty() )
-            return nullptr;
+            return c_address::make_nullptr();
 
         detail::scan_context_t context { module, &pattern, nullptr };
         dl_iterate_phdr( detail::scan_module, &context );
 
-        return context.result;
+        return c_address( context.result );
     }
 
 #else
 
-    void* resolve_signature( const char* module, const char* signature )
+    address resolve_signature( const char* module, const char* signature )
     {
         if ( !module || !signature )
-            return nullptr;
+            return address::make_nullptr();
 
         auto pattern = detail::parse_signature( signature );
 
         if ( pattern.empty() )
-            return nullptr;
+            return address::make_nullptr();
 
         HMODULE handle = GetModuleHandleA( module );
 
         if ( !handle )
-            return nullptr;
+            return address::make_nullptr();
 
         auto* dos = reinterpret_cast< PIMAGE_DOS_HEADER >( handle );
 
         if ( dos->e_magic != IMAGE_DOS_SIGNATURE )
-            return nullptr;
+            return address::make_nullptr();
 
-        auto* nt = reinterpret_cast< PIMAGE_NT_HEADERS >( reinterpret_cast<unsigned char*>( handle ) + dos->e_lfanew );
+        auto* nt = reinterpret_cast< PIMAGE_NT_HEADERS >( reinterpret_cast< u8* >( handle ) + dos->e_lfanew );
 
         if ( nt->Signature != IMAGE_NT_SIGNATURE )
-            return nullptr;
+            return address::make_nullptr();
 
         auto* section = IMAGE_FIRST_SECTION( nt );
 
@@ -172,14 +173,14 @@ namespace resolver {
             if ( !( section[i].Characteristics & IMAGE_SCN_MEM_EXECUTE ) )
                 continue;
 
-            auto* base = reinterpret_cast<unsigned char*>( handle ) + section[i].VirtualAddress;
+            auto* base = reinterpret_cast< u8* >( handle ) + section[i].VirtualAddress;
             void* result = detail::scan( base, section[i].Misc.VirtualSize, pattern );
 
             if ( result )
-                return result;
+                return address( result );
         }
 
-        return nullptr;
+        return address::make_nullptr();
     }
 
 #endif
